@@ -45,6 +45,8 @@ The function also works as a [tagged template literal](https://developer.mozilla
 
 **Note:** This method of escaping is only safe when inserting data into normal tags like `body`, `div`, `p`, `b`, `td`, etc. Inserting `htmlEscape`'d data into tags like `script` and `style` **opens your app to [XSS vulnerabilities](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html#rule-0-never-insert-untrusted-data-except-in-allowed-locations)**.
 
+**Note:** Escaping does not make untrusted URLs safe. For example, `htmlEscape` keeps `javascript:alert(1)` as is, so it would still run when used in `href`. Validate the URL scheme (for example, only allow `https:`) before you insert it.
+
 ### htmlUnescape(htmlString)
 
 Unescapes the following HTML entities in the given `htmlString` argument: `&amp;` `&lt;` `&gt;` `&quot;` `&#39;`

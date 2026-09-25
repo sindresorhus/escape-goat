@@ -1,41 +1,37 @@
-// TODO: Use `String#replaceAll` when targeting Node.js 16.
-// Multiple `.replace()` calls are actually faster than using replacer functions #2.
+// Multiple `.replaceAll()` calls are actually faster than one call with a replacer function, see #2.
 const _htmlEscape = string => string
-	.replace(/&/g, '&amp;') // Must happen first or else it will escape other just-escaped characters.
-	.replace(/"/g, '&quot;')
-	.replace(/'/g, '&#39;')
-	.replace(/</g, '&lt;')
-	.replace(/>/g, '&gt;');
+	.replaceAll('&', '&amp;') // Must happen first or else it will escape other just-escaped characters.
+	.replaceAll('"', '&quot;')
+	.replaceAll('\'', '&#39;')
+	.replaceAll('<', '&lt;')
+	.replaceAll('>', '&gt;');
 
 const _htmlUnescape = htmlString => htmlString
-	.replace(/&gt;/g, '>')
-	.replace(/&lt;/g, '<')
-	.replace(/&#0?39;/g, '\'')
-	.replace(/&quot;/g, '"')
-	.replace(/&amp;/g, '&'); // Must happen last or else it will unescape other characters in the wrong order.
+	.replaceAll('&gt;', '>')
+	.replaceAll('&lt;', '<')
+	.replaceAll('&#039;', '\'')
+	.replaceAll('&#39;', '\'')
+	.replaceAll('&quot;', '"')
+	.replaceAll('&amp;', '&'); // Must happen last or else it will unescape other characters in the wrong order.
+
+const transform = (replace, input, values) => {
+	if (typeof input === 'string') {
+		return replace(input);
+	}
+
+	if (!Array.isArray(input) || !Array.isArray(input.raw)) {
+		throw new TypeError(`Expected a string or a template literal, got \`${typeof input}\``);
+	}
+
+	// Template parts with invalid escape sequences have no cooked value, so fall back to the raw value.
+	const strings = input.map((string, index) => string ?? input.raw[index]);
+	return String.raw({raw: strings}, ...values.map(value => replace(String(value))));
+};
 
 export function htmlEscape(strings, ...values) {
-	if (typeof strings === 'string') {
-		return _htmlEscape(strings);
-	}
-
-	let output = strings[0];
-	for (const [index, value] of values.entries()) {
-		output = output + _htmlEscape(String(value)) + strings[index + 1];
-	}
-
-	return output;
+	return transform(_htmlEscape, strings, values);
 }
 
 export function htmlUnescape(strings, ...values) {
-	if (typeof strings === 'string') {
-		return _htmlUnescape(strings);
-	}
-
-	let output = strings[0];
-	for (const [index, value] of values.entries()) {
-		output = output + _htmlUnescape(String(value)) + strings[index + 1];
-	}
-
-	return output;
+	return transform(_htmlUnescape, strings, values);
 }
